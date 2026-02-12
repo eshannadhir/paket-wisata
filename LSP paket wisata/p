@@ -1,0 +1,235 @@
+<?php
+include 'data.php';
+
+$pilwisata = $_POST['pilwisata'] ?? 0;
+if (!isset($wisata[$pilwisata])) {
+    $pilwisata = 0;
+}
+
+$pilharga = $wisata[$pilwisata][2];
+
+$error = "";
+$hargatotal = 0;
+
+$nama = $_POST['nama'] ?? '';
+$tanggal = $_POST['tanggal'] ?? '';
+$no_identitas = $_POST['no_identitas'] ?? "";
+$penumpang = $_POST['penumpang'] ?? 0;
+$ruangan = $_POST['ruangan'] ?? 0;
+$option = $_POST['option'] ?? 0;
+$paket = $_POST['pilwisata'] ?? 0;
+$dokumentasi = $_POST['dokumentasi'] ?? 0;
+$asuransi = $_POST['asuransi'] ?? 0;
+$antarjemput = $_POST['antarjemput'] ?? 0;
+
+/*
+$biayalayanan = 0;
+//menghitung tambahan layanan
+if ($option == 'dokumentasi') {
+    $biayalayanan = 500000;
+} elseif ($option == 'asuransi') {
+    $biayalayanan = 300000;
+} elseif ($option == 'antarjemput') {
+    $biayalayanan = 400000;
+}
+*/
+
+if (isset($_POST['dokumentasi']) && $_POST['dokumentasi'] == "ya") {
+    $total_akhir += 500000;
+    $dokumentasi = "ya";
+} else {
+    $dokumentasi = "tidak";
+}
+
+if (isset($_POST['asuransi']) && $_POST['asuransi'] == "ya") {
+    $total_akhir += 300000;
+    $asuransi = "ya";
+} else {
+    $asuransi = "tidak";
+}
+
+if (isset($_POST['antarjemput']) && $_POST['antarjemput'] == "ya") {
+    $total_akhir += 400000;
+    $antarjemput = "ya";
+} else {
+    $antarjemput = "tidak";
+}
+
+
+$biayaruangan = 0;
+//menentukan harga paket
+if ($ruangan == 'Reguler') {
+    $biayaruangan = 150000;
+} elseif ($ruangan == 'Premium') {
+    $biayaruangan = 200000;
+} elseif ($ruangan == 'VIP') {
+    $biayaruangan = 250000;
+}
+
+
+
+if (isset($_POST['hitungtotal'])) {
+
+    // Validasi identitas
+    if (!preg_match('/^[0-9]{16}$/', $no_identitas)) {
+        $error = "No identitas harus terdiri dari 16 digit angka.";
+    } elseif ($penumpang < 1) {
+        $error = "Jumlah penumpang harus lebih dari 0.";
+    } else {
+        // Hitung total
+        $hargatotal = ($pilharga * $penumpang) + $biayaruangan ;
+        $total += $total_akhir;
+
+        // Diskon 10% jika penumpang > 5
+        if ($penumpang > 5) {
+            $hargatotal *= 0.9;
+        }
+  }
+}
+
+
+    echo "<script>
+        alert(
+            'DATA TRANSAKSI\\n\\n' +
+            'No Transaksi : $notransaksi\\n' +
+            'Tanggal      : $tanggal\\n' +
+            'Nama         : $nama\\n' +
+            'Perawatan    : $namaperawat\\n' +
+            'Jumlah       : $jumlah\\n' +
+            'Ruangan      : $ruangan\\n' +
+            'Total Harga  : Rp $hargatotal\\n' +
+            'Pembayaran   : Rp $pembayaran\\n' +
+            'Kembalian    : Rp $kembalian'
+        );
+        window.location.href = 'index.php';
+    </script>";
+    
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>halaman pemesanan</title>
+</head>
+
+<body>
+    <div class="container mt-5">
+        <div class="card bg-secondary-subtle">
+            <div class="card-header">
+                Detail Transaksi
+            </div>
+
+            <div class="card-body"></div>
+            <form method="POST">
+
+                <!-- input nama pemesan -->
+                <div class="mb-3">
+                    <input type="text" class="form-control" name="nama" placeholder="Nama Lengkap"
+                        value="<?= htmlspecialchars($nama) ?>" required>
+                </div>
+
+                <!-- input no indentitas -->
+                <div class="mb-3">
+                    <label class="form-label">No Identitas</label>
+                    <input type="text" class="form-control" name="no_identitas" maxlength="16" minlength="16"
+                        pattern="[0-9]{16}" title="No identitas harus 16 digit angka"
+                        value="<?= htmlspecialchars($no_identitas) ?>" required>
+                </div>
+
+                <!-- dropdown pilihan paket -->
+                <select class="form-select mb-3" name="pilwisata" onchange="this.form.submit()">
+                    <?php foreach ($wisata as $index => $tampil) { ?>
+                        <option value="<?= $index ?>" <?= ($index == $pilwisata) ? 'selected' : '' ?>>
+                            <?= $tampil[2] ?>
+                        </option>
+                    <?php } ?>
+                </select>
+
+                <!-- radio pilihan jenis paket -->
+                <div class="mb-2 text-start">
+                    <label>Jenis Ruangan</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="ruangan" value="Reguler" required>
+                        <label class="form-check-label">Reguler</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="ruangan" value="Premium">
+                        <label class="form-check-label">Premium</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="ruangan" value="VIP">
+                        <label class="form-check-label">VIP</label>
+                    </div>
+                </div>
+
+                <!-- input jumlah penumpang -->
+                <div class="mb-3">
+                    <input type="number" class="form-control" name="penumpang" placeholder="jumlah peserta" min="0"
+                        step="1" value="<?= htmlspecialchars($penumpang) ?>" required>
+                </div>
+
+                <!-- input tanggal keberangkatan -->
+                <div class="mb-3">
+                    <input type="date" class="form-control" name="tanggal" value="<?= htmlspecialchars($tanggal) ?>"
+                        required>
+                </div>
+
+                <!-- checkbox tambahan layanan-->
+                <div class="mb-2 text-start">
+                    <label>Tambahan Layanan</label>
+                    <br>
+                    <label>
+                        <input type="checkbox" name="dokumentasi" value="dokumentasi"> Dokumentasi Rp. 500.000
+                    </label>
+                    <br>
+                    <label>
+                        <input type="checkbox" name="asuransi" value="asuransi"> Asuransi Rp. 300.000
+                    </label>
+                    <br>
+                    <label>
+                        <input type="checkbox" name="antarjemput" value="antarjemput"> Antar Jemput Rp. 400.000
+                    </label>
+                    <br>
+
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Total Bayar</label>
+                        <input type="text" class="form-control fw-bold text-success"
+                            value="<?= $hargatotal ? 'Rp ' . number_format($hargatotal, 0, ',', '.') : '' ?>" readonly>
+                    </div>
+
+                    <!-- tombol hitung total -->
+                    <button type="submit" class="btn btn-primary " name="hitungtotal">Hitung Total</button>
+                    <!-- tombol simpan -->
+                    <button name="simpan" class="btn btn-primary">Simpan</button>
+            </form>
+
+            
+   
+        </div>
+    </div>
+
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
+
+
+// Hitung total (bisa untuk tombol hitung atau simpan)
+if (isset($_POST['hitungtotal']) || isset($_POST['simpan'])) {
+    if (!preg_match('/^[0-9]{16}$/', $no_identitas)) {
+        $error = "No identitas harus terdiri dari 16 digit angka.";
+    } elseif ($penumpang < 1) {
+        $error = "Jumlah penumpang harus lebih dari 0.";
+    } else {
+        $hargatotal = ($pilharga * $penumpang) + $biayaruangan + $biayalayanan;
+        if ($penumpang > 5) $hargatotal *= 0.9; // diskon 10%
+    }
+}
